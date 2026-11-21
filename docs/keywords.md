@@ -102,6 +102,8 @@
 | 存量博弈 | Zero-sum Game | — | 市場總量不變，一方獲利另一方必然虧損 |
 | 增量思維 | Incremental / Growth Mindset | — | 市場蛋糕會做大，大家可以齊頭並進 |
 | 高股息 ETF | High Dividend ETF | 高股新ETF | 投資高股息率股票的 ETF |
+| VOO | Vanguard S&P 500 ETF | — | Vanguard 發行、追蹤 S&P 500 指數的 ETF，常用於美股大盤配置 |
+| QQQ | Invesco QQQ Trust | — | 追蹤 Nasdaq-100 指數的 ETF，投資組合偏向大型非金融公司 |
 | 先進封裝 (CoWoS) | Advanced Packaging (CoWoS) | 先進分裝 | 台積電的先進封裝技術，嚴重供不應求 |
 | HBM (高頻寬記憶體) | High Bandwidth Memory | — | AI 訓練所需的高效能記憶體 |
 | 數據中心 | Data Center | 数以中心 | AI 訓練與推理的基礎設施；易與「數以中心」混淆（據 vs 以）|
