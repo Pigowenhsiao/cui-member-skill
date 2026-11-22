@@ -2,7 +2,7 @@
 # dependencies = [
 #     "python-dotenv",
 #     "openai",
-#     "mlx-whisper",
+#     "mlx-whisper; sys_platform == 'darwin' and platform_machine == 'arm64'",
 #     "faster-whisper",
 #     "mutagen",
 # ]
@@ -16,9 +16,10 @@ import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Add skills/ to path for imports
-sys.path.insert(0, str(Path(__file__).parent))
-from git_auto_push import auto_push
+try:
+    from .path_utils import PROJECT_ROOT, project_path
+except ImportError:
+    from path_utils import PROJECT_ROOT, project_path
 
 # ---------------------------------------------------------------------------
 # 工具函式
@@ -91,9 +92,9 @@ def ensure_file_under_limit(audio_path: str, max_bytes: int = 24 * 1024 * 1024) 
 
 def format_segments(segments: list) -> str:
     """
-    セグメントリストを整形して文字列を返す。
-    - 各セグメントは改行で区切る
-    - 句点（。！？…）で終わるセグメントの後には空行を追加
+    將片段列表整理為字串並返回。
+    - 各片段以換行分隔
+    - 以句點（。！？…）結尾的片段後方加插空行
     """
     SENTENCE_END = ("。", "！", "？", "…", "!", "?")
     lines = []
@@ -103,12 +104,12 @@ def format_segments(segments: list) -> str:
             continue
         lines.append(text)
         if text.endswith(SENTENCE_END):
-            lines.append("")   # 文末後に空行
+            lines.append("")   # 句尾後加插空行
     return "\n".join(lines)
 
 
 def print_progress(current_sec: float, total_sec: float, prefix: str = "") -> None:
-    """現在の進捗をコンソールに出力する（stderr）。"""
+    """將目前進度輸出至主控台（stderr）。"""
     if total_sec <= 0:
         return
     pct = min(current_sec / total_sec * 100, 100.0)
@@ -120,40 +121,26 @@ def print_progress(current_sec: float, total_sec: float, prefix: str = "") -> No
 
 
 # ---------------------------------------------------------------------------
-# 転写バックエンド
+# 轉寫後端
 # ---------------------------------------------------------------------------
 
-def _cuda_model():
-    """延遲載入並快取 CUDA whisper 模型。"""
-    import whisper
-    return whisper.load_model("medium", device="cuda")
-
-
 def transcribe_local(audio_path: str) -> str:
-    # Workaround: av.open in PyAV 16-18 does not accept metadata_errors.
-    # Patch it globally before faster-whisper loads.
-    import av
-    _orig_open = av.open
-    def _patched_open(*args, **kwargs):
-        kwargs.pop("metadata_errors", None)
-        return _orig_open(*args, **kwargs)
-    av.open = _patched_open
-
     is_mac_arm = platform.system() == "Darwin" and platform.machine() == "arm64"
     total_sec = get_audio_duration(audio_path)
 
     if is_mac_arm:
-        # ── Apple Silicon: 使用 mlx-whisper GPU 加速 ──────────────────────
         print(f"偵測到 Apple Silicon macOS，使用本地 mlx-whisper 進行 GPU 加速語音識別 (音訊: {audio_path})...")
         import mlx_whisper
         model = os.getenv("WHISPER_MODEL", "mlx-community/whisper-medium-mlx-8bit")
         print(f"載入模型: {model}")
 
+        # mlx_whisper 在 verbose=True 時會將 segment 輸出至 stdout。
+        # 為了自行取得進度，設 verbose=False 並遍歷 segments。
         raw = mlx_whisper.transcribe(
             audio_path,
             path_or_hf_repo=model,
             language="zh",
-            verbose=False
+            verbose=False       # 自行顯示進度，因此設為 False
         )
         segments = raw.get("segments", [])
         seg_dicts = []
@@ -165,38 +152,16 @@ def transcribe_local(audio_path: str) -> str:
             print(f"\n[{start:06.1f}s -> {end:06.1f}s] {text.strip()}", file=sys.stderr)
             seg_dicts.append({"text": text, "start": start, "end": end})
 
-        print(file=sys.stderr)
+        print(file=sys.stderr)  # 改行
         return format_segments(seg_dicts)
 
     else:
-        # ── CUDA GPU: 使用 openai-whisper + CUDA 加速 ─────────────────────
-        try:
-            print(f"🚀 嘗試使用 NVIDIA GPU + CUDA 加速轉譯 (音訊: {audio_path})...", file=sys.stderr)
-            model = _cuda_model()
-            result = model.transcribe(audio_path, language="zh", fp16=True)
-
-            seg_dicts = []
-            for seg in result.get("segments", []):
-                start = seg.get("start", 0.0)
-                end   = seg.get("end",   0.0)
-                text  = seg.get("text",  "")
-                print_progress(end, total_sec, prefix="轉譯進度 ")
-                print(f"\n[{start:06.1f}s -> {end:06.1f}s] {text.strip()}", file=sys.stderr)
-                seg_dicts.append({"text": text, "start": start, "end": end})
-
-            print(file=sys.stderr)
-            return format_segments(seg_dicts)
-        except Exception:
-            # CUDA 不可用時，靜態降級至 CPU fallback
-            pass
-        # ── CPU fallback: faster-whisper ─────────────────────────────────
-        cpu_model_name = os.getenv("WHISPER_MODEL", "small")
-        print(f"⚠️ 無 GPU 支援，使用 CPU 版 faster-whisper (型號: {cpu_model_name}) 進行語音識別 (音訊: {audio_path})...", file=sys.stderr)
+        print(f"非 Apple Silicon 環境，使用 CPU 版 faster-whisper (型號: medium) 進行語音識別 (音訊: {audio_path})...")
         from faster_whisper import WhisperModel
 
-        model = WhisperModel(cpu_model_name, device="cpu", compute_type="int8")
+        model = WhisperModel("medium", device="cpu", compute_type="int8")
         segments_gen, info = model.transcribe(audio_path, beam_size=5, language="zh")
-        print(f"偵測語言為 '{info.language}'，信心度 {info.language_probability:.2f}", file=sys.stderr)
+        print(f"偵測語言為 '{info.language}'，信心度 {info.language_probability:.2f}")
 
         seg_dicts = []
         for seg in segments_gen:
@@ -204,7 +169,7 @@ def transcribe_local(audio_path: str) -> str:
             print(f"\n[{seg.start:06.1f}s -> {seg.end:06.1f}s] {seg.text.strip()}", file=sys.stderr)
             seg_dicts.append({"text": seg.text, "start": seg.start, "end": seg.end})
 
-        print(file=sys.stderr)
+        print(file=sys.stderr)  # 改行
         return format_segments(seg_dicts)
 
 
@@ -223,13 +188,13 @@ def transcribe_openai(audio_path: str) -> str:
                 model="whisper-1",
                 file=f,
                 language="zh",
-                response_format="verbose_json"  # セグメント情報を取得
+                response_format="verbose_json"  # 取得片段資訊
             )
     finally:
         if is_temp and os.path.exists(target_path):
             os.remove(target_path)
 
-    # verbose_json の場合 segments が含まれる
+    # verbose_json 時會包含 segments
     if hasattr(transcript, "segments") and transcript.segments:
         seg_dicts = [{"text": s.text} for s in transcript.segments]
         return format_segments(seg_dicts)
@@ -275,7 +240,7 @@ def transcribe_azure(audio_path: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# エントリポイント
+# 程式進入點
 # ---------------------------------------------------------------------------
 
 def main():
@@ -283,45 +248,35 @@ def main():
     parser.add_argument("audio_file", help="要轉換的音訊檔案路徑 (例如 .mp3)")
     args = parser.parse_args()
 
-    load_dotenv()
+    load_dotenv(PROJECT_ROOT / ".env")
 
     mode = os.getenv("WHISPER_MODE", "local").lower()
+    audio_path = project_path(args.audio_file)
 
-    if not os.path.exists(args.audio_file):
-        print(f"錯誤: 找不到音訊檔案 {args.audio_file}", file=sys.stderr)
+    if not audio_path.is_file():
+        print(f"錯誤: 找不到音訊檔案 {audio_path}", file=sys.stderr)
         sys.exit(1)
 
     try:
         if mode == "local":
-            text = transcribe_local(args.audio_file)
+            text = transcribe_local(str(audio_path))
         elif mode == "openai":
-            text = transcribe_openai(args.audio_file)
+            text = transcribe_openai(str(audio_path))
         elif mode == "azure":
-            text = transcribe_azure(args.audio_file)
+            text = transcribe_azure(str(audio_path))
         else:
             raise ValueError(f"未知的 WHISPER_MODE: {mode}。請設定為 local, openai 或 azure。")
 
-        # 結果保存
-        base_name  = os.path.splitext(args.audio_file)[0]
-        output_txt = f"{base_name}.txt"
+        output_txt = audio_path.with_suffix(".txt")
 
         with open(output_txt, "w", encoding="utf-8") as f:
             f.write(text)
 
         print(f"\n文字轉換成功！結果已儲存至: {output_txt}")
-
-        # 自動 commit + push 至 GitHub
-        video_id = Path(args.audio_file).stem
-        auto_push(
-            output_txt,
-            f"feat(transcribe): add transcript for video {video_id}",
-        )
         print("後續請由 AI Agent 將此文本檔案與音訊一併整理至對應分類目錄下。")
 
     except Exception as e:
-        import traceback
         print(f"\n文字轉換過程中發生錯誤: {e}", file=sys.stderr)
-        traceback.print_exc()
         sys.exit(1)
 
 if __name__ == "__main__":

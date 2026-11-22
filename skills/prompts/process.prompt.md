@@ -1,30 +1,32 @@
----
-mode: 'agent'
-description: '一鍵完成全頻道掃描與任務排程：掃描、下載、分類、轉文字、摘要、對比與同步 (全自動 orchestrator)'
----
+# `/process` 工作流程
 
-## 任務：全自動頻道掃描與處理流水線 (Orchestrator)
+`/process` 預設只掃描以下三個頻道，不能把它縮成雙頻道：
 
-這是一鍵執行命令，不需要任何參數。請你作為 Orchestrator，自動依序完成以下任務：
+1. 小翠時政財經（包含直播與每日要聞）
+2. 美投侃新聞
+3. 美投講美股
 
-### 執行步驟
+## 逐支處理
 
-#### Step 1: 掃描小翠時政財經 (`/scan_cui`)
-1. 執行 `/scan_cui` 任務 (參考 `skills/prompts/scan_cui.prompt.md`)。
-2. 該任務會去檢查是否有最新影片，若有，會一路執行到摘要產生 (`/download` -> `/organize` -> `/transcribe` -> `/summarize`)。若沒有新影片，則會略過處理。
-3. **請記錄**在 Step 1 中是否有真正下載並產生新的摘要筆記（檔名為影片資料夾名稱加 `.md`）。
+1. 從專案根目錄執行 `uv run skills/list_new_videos.py --format json`。確認掃描成功並讀取所有 `groups[].videos[]`。非零結束、Cookie 錯誤或網路錯誤均是掃描失敗，不可當成「沒有新影片」；停止後回報錯誤。
+2. 對每支影片呼叫：
 
-#### Step 2: 掃描美投侃新闻 (`/scan_meitou`)
-1. 執行 `/scan_meitou` 任務 (參考 `skills/prompts/scan_meitou.prompt.md`)。
-2. 該任務會去檢查是否有最新影片，若有，會一路執行到摘要產生 (`/download` -> `/organize` -> `/transcribe` -> `/summarize`)。若沒有新影片，則會略過處理。
-3. **請記錄**在 Step 2 中是否有真正下載並產生新的摘要筆記（檔名為影片資料夾名稱加 `.md`）。
+   ```text
+   uv run skills/process_video.py "<url>" --video-id "<id>" --title "<title>" --channel-key "<channel_key>"
+   ```
 
-#### Step 3: 條件判斷與後續處理
-1. 如果在 **Step 1** 或 **Step 2** 中，**有任何一部新影片**被下載並產生了新摘要：
-   - 執行 `/compare` (參考 `skills/prompts/compare.prompt.md`)，產生最新觀點對比的「每日新聞綜述」。
-   - 執行 `/sync`，將結果同步至 Gist。
-   - 執行 `/archive`，將結果同步至歸檔（Obsidian Vault）：`uv run skills/sync_vault.py`（`.env` 需設定 `VAULT_PATH`）。腳本會鏡像 `docs/` 至 Vault 的 `18-Wealth/docs/`、更新 `keywords.md` 與各分類 `index.md`、並在 Vault 建立 Git commit（不自動 push）。
-2. 如果 Step 1 與 Step 2 **都沒有**下載新影片，請向使用者回報「兩頻道皆無新影片，略過後續的對比與同步操作」，並結束此任務。
+   透過 argv/終端工具的參數陣列傳遞值，不要自行拼接未跳脫的 shell 命令。腳本安全化資料夾名稱，先下載可用字幕；只有無可用字幕或字幕下載失敗時才下載 MP3 並執行 Whisper。文字稿階段完成時狀態為 `transcript_ready`，尚未算完整處理；只有已存在同資料夾報告並提交完成狀態後，掃描器才會略過該影片。下載日誌不是處理完成的依據。
+3. 若單支影片處理失敗，保留錯誤訊息與字幕失敗細節，繼續處理其他影片；下一次掃描會再次列出未完成影片，處理器會略過已完成階段。
+4. 閱讀成功產生的 UTF-8 `.txt`。如果安全資料夾內尚無報告，依 `skills/templates/summarize_template.md` 產生同資料夾報告，檔名為完整安全資料夾名稱加 `.md`；不要覆寫已存在的報告或其他影片資料。報告存在後才執行完成提交：
 
-### 注意
-- 所有回報與執行結果請使用**繁體中文**。
+   ```text
+   uv run skills/process_video.py "<url>" --video-id "<id>" --title "<title>" --channel-key "<channel_key>" --mark-summarized
+   ```
+
+   此命令會確認 `.txt` 與同名 `.md` 都存在後才將狀態標記為 `complete`。若摘要中斷，下次 `/process` 會再次列出 `transcript_ready` 影片並從摘要檢查／重試開始，不會重抓字幕、重下載 MP3 或重做轉錄。
+5. 完成所有可處理影片後，才使用 `skills/templates/compare_template.md` 產生適用的每日觀點比較。沒有足夠的兩方摘要時，不要虛構比較內容。
+6. Gist 與 archive 同步是可選步驟，只能在使用者要求或專案工作指示要求時執行。現有指令為 `uv run skills/sync_gist.py` 與 `uv run skills/sync_archive.py`；Gist 需要 `.env` 中有效的 `GITHUB_TOKEN` 和 `GIST_ID`。不要呼叫 repository 中不存在的同步腳本。
+
+## 輸出與回報
+
+報告原文使用繁體中文。完成時列出掃描的三個頻道、已處理／失敗影片及輸出路徑；若掃描失敗，清楚回報錯誤且不要宣稱沒有新影片。Cookies、網路或轉錄失敗不得以空結果或虛構文字稿取代。

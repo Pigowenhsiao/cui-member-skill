@@ -3,89 +3,57 @@
 歡迎！身為一個 AI Agent（如 Claude、GitHub Copilot、Codex 或 Antigravity），當使用者要求你處理 YouTube 影片分析任務時，請遵循本指南中的工作流（Workflow）與工具（Skills）來完成任務。
 
 ## 專案概述
-本專案提供了一套自動化腳本，用於將「小翠時政財經」與「美投侃新闻」的 YouTube 影片音訊下載、轉譯為文字稿，並交由 AI Agent（也就是你）進行各自的總結與投資分析，最後輸出觀點對比的「每日新聞綜述」。
-所有操作應避免污染系統環境，並依賴 `uv run` 來隔離執行 Python 腳本。
+本專案提供 YouTube 影片掃描、字幕／音訊取得、文字稿與 AI 分析工具，預設涵蓋「小翠時政財經」、「美投侃新聞」與「美投講美股」三個頻道。
+Python 腳本使用 `uv run` 執行；原生 Windows/Linux 的本地語音轉錄基線為 CPU faster-whisper。
 
 ## 你的核心任務與工作流程 (Workflow)
 
-當使用者執行 `/process` 總管指令時，請自動掃描雙頻道並處理所有流程。
+使用者執行 `/process` 時，依 `skills/prompts/process.prompt.md` 掃描三頻道並逐支處理。掃描錯誤不可解讀成沒有新影片。
 
 > **快速指令參考 (Slash Commands)**
 > 每個步驟均可透過 `/` 命令獨立執行：
 > | 命令 | 步驟 | 必要輸入 |
 > |------|------|----------|
-> | `/process` | 總管排程 (Orchestrator): 自動掃描雙頻道並執行後續分析與同步 | （無） |
-> | `/scan_cui` | 獨立掃描「小翠時政財經」並處理新影片 | （無） |
-> | `/scan_meitou` | 獨立掃描「美投侃新闻」並處理新影片 | （無） |
-> | `/download` | Step 1: 下載音訊 | YouTube URL |
-> | `/organize` | Step 2: 分類整理 | `.mp3` 檔案路徑 |
-> | `/transcribe` | Step 3: 語音轉文字 | `.mp3` 檔案路徑 |
-> | `/summarize` | Step 4: 摘要分析 | `.txt` 檔案路徑 |
-> | `/compare` | Step 5: 觀點對比 (每日新聞綜述) | （無） |
-> | `/sync` | Step 6: 同步至 Gist | （無） |
-> | `/archive` | Step 7: アーカイブ同期 | （無） |
+> | `/process` | 掃描三個預設頻道，逐支字幕優先處理並產生分析；遵照 process 指引 | （無） |
+> | `/scan_cui` | 獨立掃描「小翠時政財經」 | （無） |
+> | `/scan_meitou` | 獨立掃描「美投侃新聞」與「美投講美股」 | （無） |
+> | `/download` | 直接下載影片音訊 | YouTube URL |
+> | `/organize` | 根據頻道／標題分類並安全命名 | 影片資訊 |
+> | `/transcribe` | 對本地 MP3 產生文字稿（process 已自動字幕優先） | `.mp3` 路徑 |
+> | `/summarize` | 依 `skills/templates/summarize_template.md` 分析文字稿 | `.txt` 路徑 |
+> | `/compare` | 依 `skills/templates/compare_template.md` 比較可用摘要 | （無） |
+> | `/sync` | 選擇性執行 `uv run skills/sync_gist.py` | （無） |
+> | `/archive` | 選擇性執行 `uv run skills/sync_archive.py` | （無） |
 > | `/analyze_stock` | 美股財報分析：輸入股票名稱/代碼，上網搜尋最近 4 季財報並完成價值投資框架分析 | 股票名稱或代碼 |
 > | `/analyze_twstock` | 台股財報分析：輸入台股代碼（4位數）或名稱，上網搜尋財報、月營收、新聞，完成台股價值投資框架分析 | 台股代碼（如 2330）或名稱（如 台積電）|
 
-### 自動掃描 (Auto-Scan) — `/scan_cui` & `/scan_meitou`
-如果你希望 AI Agent 獨立去 YouTube 抓取個別頻道的最新影片並處理，請使用這兩個指令。
+### 自動掃描與 `/process`
 
-### 一鍵總管排程 (Orchestrator) — `/process`
-如果你希望 AI Agent 自動掃描「小翠時政財經」與「美投侃新闻」，若有新影片則進行處理，最後產生觀點對比並同步，請直接使用無參數的 `/process`。
-> **參閱文件**：`skills/prompts/process.prompt.md`
+`/process` 的可執行流程與錯誤處理詳見 `skills/prompts/process.prompt.md`。從專案根目錄執行掃描：
 
-### Step 1: 下載音訊 (Download Audio) — `/download`
-利用 `yt-dlp` 下載影片音訊。
-> **參閱文件**：`skills/prompts/download.prompt.md`
-
-### Step 2: 判斷與分類整理 (Categorization & Organizing) — `/organize`
-**請發揮你的 AI 判斷能力！**
-根據影片「標題」與「頻道資訊」，推斷影片類型與日期，建立 `<YYYY-MM-DD>_<分類名稱>_<影片標題>` 目錄；分類名稱使用影片類型，沒有影片類型時使用頻道名稱。主要分析報告命名為資料夾完整名稱加 `.md`，標題中的 Windows 不允許字元替換為 `-`。若無「小翠時政財經」關鍵字，預設歸類為「美投君」的每日更新。
-> **參閱文件**：`skills/prompts/organize.prompt.md`
-
-### Step 3: 語音轉文字 (Transcription) — `/transcribe`
-利用 `skills/transcribe.py` 將整理好的音訊轉為文字。
-> **參閱文件**：`skills/prompts/transcribe.prompt.md`
-
-**字幕優先 (Subtitle-first)**：若該影片在 YouTube 上有自動生成字幕，優先改用字幕作為文字稿來源——速度更快、專有名詞正確率顯著優於 Whisper。
 ```bash
-# 由 YouTube URL 直接下載自動字幕並轉為純文字稿
-uv run skills/subtitle_to_text.py "https://youtu.be/VIDEO_ID"
-# 由本地 .vtt 轉換
-uv run skills/subtitle_to_text.py path/to/VIDEO_ID.zh-Hant.vtt
+uv run skills/list_new_videos.py --format json
 ```
-產生的 `.txt` 可直接餵給 Step 4。
 
-### Step 4: 摘要與分析 (Summarization & Analysis) — `/summarize`
-這一步是你展現分析能力的時候。
-閱讀指定的文字稿（`.txt`），並根據提示詞生成分析報告；報告存放於影片資料夾，檔名為資料夾完整名稱加 `.md`。
+只把掃描成功且 JSON 解析成功視為有效結果；Cookie、網路或其他錯誤不是「沒有新影片」。掃描預設涵蓋上述三個頻道，只過濾 SQLite 已明確提交摘要的影片；`transcript_ready` 仍會出現在下次掃描，`logs/download.log` 不代表完整處理。
 
-### Step 5: 觀點對比分析 (Comparative Analysis) — `/compare`
-讀取各頻道最新產生的摘要，進行觀點對比與異同分析，將結果輸出至 `docs/每日新聞綜述/` 目錄。
-> **參閱文件**：`skills/prompts/compare.prompt.md`
+對每支待處理影片執行：
 
-### Step 6: 同步至 Gist (Sync to Gist) — `/sync`
-將生成的重點筆記與每日新聞綜述自動同步至 GitHub Gist。
-根據作業系統執行對應指令：
-- **Mac**: `uv run skills/sync_gist.py`
-- **Windows**: `docker exec cui-tools uv run skills/sync_gist.py`
-> 執行前請確保 `.env` 中已設定 `GITHUB_TOKEN` 與 `GIST_ID`。
-
-### Step 7: アーカイブ同期 (Sync to Archive) — `/archive`
-將 `docs/` 產出的摘要同步至歸檔目標。目前專案的歸檔目標為 **Obsidian Vault (`Pigo_Obsidian`)**。
-
-**Vault 同步（主要路徑）**：把 `docs/` 鏡像到 Vault 的 `18-Wealth/docs/`，並自動 commit。
 ```bash
-uv run skills/sync_vault.py
+uv run skills/process_video.py "<url>" --video-id "<id>" --title "<title>" --channel-key "<channel_key>"
 ```
-> 執行前請確保 `.env` 中已設定 `VAULT_PATH`（Vault 根目錄，例如 `E:\obsidian`）與 `VAULT_DOCS_SUBDIR`（預設 `18-Wealth/docs`）。
-> 行為準則：**不覆寫** Vault 內既有筆記（保護人工校訂內容）、內容雜湊重複者不重複寫入、`index.md` 保留人工標題，新增日期列並更新已重新命名資料夾的連結、`keywords.md` 保留 Vault 側的 `## Linked Notes` 節。腳本只 commit，**不 push**（push 請手動執行）。
 
-**一般 archive 專案同步（次要路徑）**：`./archive` 配下の任意の名前のアーカイブ用リポジトリが存在する場合、`docs` 内の `.md` ファイルをコピーし、Git コミットを行う。
-根據作業系統執行對應指令：
-- **Mac**: `uv run skills/sync_archive.py`
-- **Windows**: `docker exec cui-tools uv run skills/sync_archive.py`
-> `./archive` 配下にプロジェクトが存在しない場合は何もしない。
+此處理器先嘗試人工字幕，再自動字幕；語言依繁體中文、其他中文、英文排序。把掃描 JSON 的 `channel_key` 原樣傳入，避免泛用頻道名稱造成錯誤分類。字幕可用時直接產生文字稿並跳過音訊與 Whisper；字幕不可用時才下載 MP3 並呼叫 `skills/transcribe.py`。成功只會標記 `transcript_ready`；摘要檔寫入後必須再執行 `uv run skills/process_video.py "<url>" --video-id "<id>" --title "<title>" --channel-key "<channel_key>" --mark-summarized`，確認 `.txt` 與同名 `.md` 存在才標記 `complete`。摘要中斷可重試而不必重做字幕、音訊或轉錄。
+報告採用 `skills/templates/summarize_template.md`，檔名為安全化影片資料夾名稱加 `.md`；比較採用 `skills/templates/compare_template.md`，沒有足夠摘要時不得虛構內容。
+
+Gist 與 archive 同步皆是選擇性操作，分別執行：
+
+```bash
+uv run skills/sync_gist.py
+uv run skills/sync_archive.py
+```
+
+Gist 需要有效的 `GITHUB_TOKEN` 與 `GIST_ID`。僅使用 repository 中存在的同步工具；目前未配置 Vault 同步流程。
 
 ---
 

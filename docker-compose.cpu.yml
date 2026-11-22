@@ -4,9 +4,6 @@ services:
   cui-tools:
     # Use CPU only image for environments without NVIDIA GPU
     image: python:3.12-slim
-    build:
-      context: .
-      dockerfile: Dockerfile
     # Overwrite the base image in Dockerfile to python:3.12-slim
     build:
       context: .
