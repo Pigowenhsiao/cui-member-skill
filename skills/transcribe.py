@@ -4,6 +4,7 @@
 #     "openai",
 #     "mlx-whisper; sys_platform == 'darwin' and platform_machine == 'arm64'",
 #     "faster-whisper",
+#     "av<19",
 #     "mutagen",
 # ]
 # ///
