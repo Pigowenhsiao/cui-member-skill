@@ -1,7 +1,7 @@
 # /// script
 # dependencies = [
 #     "python-dotenv",
-#     "yt-dlp",
+#     "yt-dlp==2026.11.23",
 #     "tzdata; sys_platform == 'win32'",
 # ]
 # ///
