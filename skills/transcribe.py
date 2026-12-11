@@ -4,6 +4,7 @@
 #     "openai",
 #     "mlx-whisper; sys_platform == 'darwin' and platform_machine == 'arm64'",
 #     "faster-whisper",
+#     "numpy",
 #     "mutagen",
 # ]
 # ///
@@ -156,11 +157,35 @@ def transcribe_local(audio_path: str) -> str:
         return format_segments(seg_dicts)
 
     else:
-        print(f"非 Apple Silicon 環境，使用 CPU 版 faster-whisper (型號: medium) 進行語音識別 (音訊: {audio_path})...")
+        device = os.getenv("WHISPER_DEVICE", "cuda").strip().lower()
+        compute_type = os.getenv(
+            "WHISPER_COMPUTE_TYPE",
+            "float16" if device == "cuda" else "int8",
+        )
+        print(
+            f"使用本地 faster-whisper (裝置: {device}, 型號: medium) "
+            f"進行語音識別 (音訊: {audio_path})..."
+        )
         from faster_whisper import WhisperModel
 
-        model = WhisperModel("medium", device="cpu", compute_type="int8")
-        segments_gen, info = model.transcribe(audio_path, beam_size=5, language="zh")
+        model = WhisperModel("medium", device=device, compute_type=compute_type)
+        # Feed an FFmpeg-decoded waveform to avoid PyAV metadata_errors incompatibility.
+        decoded_audio = subprocess.run(
+            [
+                "ffmpeg", "-v", "error", "-i", audio_path, "-vn", "-ac", "1",
+                "-ar", "16000", "-f", "f32le", "pipe:1",
+            ],
+            check=True,
+            capture_output=True,
+        ).stdout
+        if not decoded_audio:
+            raise RuntimeError(f"ffmpeg produced no audio data: {audio_path}")
+        import numpy as np
+
+        audio_waveform = np.frombuffer(decoded_audio, dtype=np.float32)
+        segments_gen, info = model.transcribe(
+            audio_waveform, beam_size=5, language="zh"
+        )
         print(f"偵測語言為 '{info.language}'，信心度 {info.language_probability:.2f}")
 
         seg_dicts = []

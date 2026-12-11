@@ -61,6 +61,9 @@ def main():
         "-m",
         "yt_dlp",
         "--windows-filenames",
+        "--no-part",
+        "--file-access-retries",
+        "10",
         "-x",
         "--audio-format",
         "mp3",
@@ -88,7 +91,7 @@ def main():
         print("\n下載完成！音訊檔案 (.mp3) 與中繼資料 (.info.json) 已保存於輸出資料夾。")
     except subprocess.CalledProcessError as e:
         stderr_lower = e.stderr.lower() if e.stderr else ""
-        if any(keyword in stderr_lower for keyword in ["sign in", "bot", "cookie", "member", "private", "members-only"]):
+        if any(keyword in stderr_lower for keyword in ["sign in", "bot", "cookies", "members-only", "join this channel", "private video"]):
             print(f"\n[COOKIE_ERROR] YouTube 拒絕存取。Cookie 可能無效、過期或未提供。\n詳細錯誤: {e.stderr}", file=sys.stderr)
         else:
             print(f"下載失敗: {e.stderr if e.stderr else e}", file=sys.stderr)

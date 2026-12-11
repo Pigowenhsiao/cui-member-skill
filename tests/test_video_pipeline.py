@@ -30,7 +30,25 @@ class PathAndChannelTests(unittest.TestCase):
     def test_empty_long_and_colliding_titles_keep_video_identity(self):
         self.assertTrue(safe_component('   '))
         self.assertNotEqual(video_folder_name('A/B', 'video001'), video_folder_name('A:B', 'video002'))
-        self.assertLessEqual(len(video_folder_name('影片' * 500, 'id123')), 160)
+        self.assertLessEqual(len(video_folder_name('影片' * 500, 'id123')), 80)
+
+    def test_resolved_report_path_fits_windows_safe_path_budget(self):
+        root = Path("C:/") / ("long-repository-root/" * 8) / "docs"
+        with patch.object(resolve_target_dir, "DOCS_ROOT", root):
+            folder, shift = resolve_target_dir.resolve(
+                "小翠時政財經/每日要聞", "20260702", "zZUiNlOEnWE", "長標題" * 200
+            )
+
+        report = report_path(folder)
+        path_units = len(str(report).encode("utf-16-le")) // 2
+        folder_name_units = len(Path(folder).name.encode("utf-16-le")) // 2
+        report_name_units = len(report.name.encode("utf-16-le")) // 2
+
+        self.assertEqual(shift, 0)
+        self.assertLessEqual(folder_name_units, 80)
+        self.assertLessEqual(report_name_units, 83)
+        self.assertLessEqual(path_units, 240)
+        self.assertTrue(Path(folder).name.endswith("-zZUiNlOEnWE"))
 
     def test_supplementary_letters_fit_utf16_component_and_folder_budgets(self):
         letter = "\U00010400"
@@ -46,7 +64,16 @@ class PathAndChannelTests(unittest.TestCase):
         self.assertFalse(any(0xD800 <= ord(char) <= 0xDFFF for char in folder))
 
     def test_report_path_uses_safe_folder_name(self):
-        self.assertEqual(report_path(Path("docs") / "分類" / "T: title. ").name, "T- title.md")
+        self.assertEqual(report_path(Path("docs") / "分類" / "name: title. ").name, "name- title.md")
+    def test_report_path_preserves_existing_legacy_filename(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            folder = Path(temp_dir) / "標題【直播】"
+            folder.mkdir()
+            legacy_report = folder / f"{folder.name}.md"
+            legacy_report.write_text("existing report", encoding="utf-8")
+
+            self.assertEqual(report_path(folder), legacy_report)
+
 
     def test_project_paths_are_rooted_and_unicode_friendly(self):
         result = project_path(Path("docs") / "空 格" / "報告.txt")
@@ -253,6 +280,34 @@ class ResumeTests(unittest.TestCase):
             self.assertEqual(calls.count("transcribe.py"), 2)
             self.assertEqual(get("vid003", db)["status"], "transcript_ready")
             self.assertEqual((target / "vid003.txt").read_text(encoding="utf-8").strip(), "Recovered transcript")
+
+    def test_leading_dash_video_id_passes_equals_flag_to_subtitle_stage(self):
+        with tempfile.TemporaryDirectory(prefix="字幕 路徑 ") as directory:
+            root = Path(directory)
+            target = root / "docs" / "分類" / "dash -abc1234567"
+            db = root / "state.sqlite3"
+            calls = []
+
+            def fake_stage(script, *args):
+                calls.append((script, args))
+                if script == "resolve_target_dir.py":
+                    target.mkdir(parents=True, exist_ok=True)
+                    return subprocess.CompletedProcess([], 0, f"TARGET_DIR={target}\n", "")
+                if script == "subtitle_to_text.py":
+                    (target / "-abc1234567.txt").write_text("有效字幕", encoding="utf-8")
+                    return subprocess.CompletedProcess([], 0, "", "")
+                raise AssertionError(f"unexpected stage: {script}")
+
+            def project_path(path):
+                candidate = Path(path)
+                return candidate if candidate.is_absolute() else root / candidate
+
+            with patch.object(process_video, "project_path", side_effect=project_path), patch.object(process_video, "run_stage", side_effect=fake_stage):
+                process_video.process("-abc1234567", "https://youtu.be/-abc1234567", "Dash ID", db)
+
+            self.assertEqual(calls[1][0], "subtitle_to_text.py")
+            self.assertIn("--video-id=-abc1234567", calls[1][1])
+            self.assertEqual(get("-abc1234567", db)["status"], "transcript_ready")
 
 
 if __name__ == '__main__':

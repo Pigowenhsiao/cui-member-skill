@@ -10,35 +10,37 @@
 
 | 正確名稱 (繁體中文) | English | 代碼 (Ticker) | 常見誤識別 | 簡要說明 |
 | :--- | :--- | :--- | :--- | :--- |
-| 英偉達 / 輝達 | NVIDIA | NVDA | 因為打、因偉達、英維達、印爾達 | GPU 與 AI 晶片龍頭，物理 AI 時代核心受益者 |
-| 黃仁勳（老黃）| Jensen Huang | — | 黃澤勳、黃潤勳、黃人勛 | NVIDIA 創辦人暨 CEO；語音易被誤識為「黃澤勳」|
+| 英偉達 / 輝達 | NVIDIA | NVDA | 因為打、因偉達、英維達、印爾達、英美達、英偉大 | GPU 與 AI 晶片龍頭，物理 AI 時代核心受益者 |
+| 黃仁勳（老黃）| Jensen Huang | — | 黃澤勳、黃潤勳、黃人勛、黃日新、黃文勳 | NVIDIA 創辦人暨 CEO；語音易將其姓名轉寫為近音詞 |
 | 台積電 | TSMC | TSM / 2330.TW | 台機電、太極電 | 全球最大晶圓代工廠，先進製程壟斷者 |
 | 美光科技 | Micron Technology | MU | 美觀、美館、每光、鎂光 | 美國本土 DRAM/NAND 存儲巨頭，HBM 供應商 |
 | SK 海力士 | SK Hynix | SKHY (韓股 / ADR) | 海利斯、海利士、SK嗨力士 | 韓國存儲晶片巨頭，HBM 主要供應商 |
 | 三星電子 | Samsung Electronics | 005930.KS | 三星電字 | 韓國半導體與消費電子巨頭 |
-| 英特爾 | Intel | INTC、因特爾、應特爾、印爾達 | 美國老牌晶片廠，18A 製程轉型中；易與「輝達（NVIDIA）」混淆 |
+| 英特爾 | Intel | INTC、因特爾、應特爾、印爾達、英堂 | 美國老牌晶片廠，18A 製程轉型中；易與「輝達（NVIDIA）」混淆 |
 | 超微半導體 | AMD | AMD | — | GPU 與 CPU 設計公司，英偉達主要競爭者 |
-| 美滿電子 | Marvell Technology | MRVL | 賣為、賣味、麥威爾、賣未來、Marve ll | 定制晶片 (Custom Silicon) 設計公司，進攻型成長股 |
+| 美滿電子 | Marvell Technology | MRVL | 賣為、賣味、麥威爾、賣未來、賣威爾、Marve ll | 定制晶片 (Custom Silicon) 設計公司，進攻型成長股 |
 | 康寧 | Corning | GLW | 康凝、康檸 | 光通訊與特殊玻璃巨頭，穩健防禦型標的 |
 | 博通 | Broadcom | AVGO | 播通、泊通 | 半導體與基礎設施軟體公司 |
-| 甲骨文 | Oracle | ORCL | 加骨文、假骨文、克里姆林宫 | 企業軟體與雲端基礎設施巨頭 |
+| 甲骨文 | Oracle | ORCL | 加骨文、假骨文、甲骨恩、賈國文、克里姆林宫、中油（雲端語境） | 企業軟體與雲端基礎設施巨頭 |
 | Seagate（硬盤）| Seagate Technology | STX | 细节人家 | 全球最大硬碟機公司；Q4 營收 36 億美元（+48%），毛利率 52.7% 創歷史新高；雲端資料中心產能已鎖定至 2028 年 |
 | 特斯拉 | Tesla | TSLA | — | 電動車與機器人公司，「市夢率」代表 |
 | 蘋果 | Apple | AAPL | — | 消費電子與服務巨頭，防禦型科技股 |
+| 可口可樂 | Coca-Cola | KO | 可可可樂、可歐可樂、靈堂可樂 | 全球飲料品牌；逐字稿中的「靈堂可樂」可能是「零糖可樂」的辨識錯誤 |
 | 谷歌 / Alphabet | Google / Alphabet | GOOGL | 古歌、骨哥 | 搜尋引擎、雲端與 AI 大模型 (Gemini) |
 | 微軟 | Microsoft | MSFT | 為軟、威軟 | 雲端 (Azure)、辦公軟體與 AI 投資巨頭 |
 | 亞馬遜 | Amazon | AMZN、亚谷 | 電商與雲端 (AWS) 巨頭；易與「亞股」混淆（訊 vs 股）|
 | Meta | Meta Platforms | META | 沒他、每他 | 社交媒體與 VR/AR 公司（前 Facebook） |
 | 帕蘭泰爾 | Palantir | PLTR | PLT、配螺太、怕蘭太爾 | 大數據分析與政府合約 AI 公司 |
 | 小火箭 | Rocket Lab | RKLB | — | 小型運載火箭公司，SpaceX 的平替 |
-| 大火箭 | SpaceX | SPCX | — | 馬斯克旗下太空運輸公司 |
-| Bloom Energy | Bloom Energy | BE | B1、B E | 固態氧化物燃料電池與現場供電公司；本集談及資料中心快速供電案例 |
-| 閃迪 | SanDisk / Western Digital | WDC | 山地、散地 | NAND 快閃記憶體公司（妖股特性） |
+| 大火箭 | SpaceX | —（未上市） | — | 馬斯克旗下太空運輸公司 |
+| Bloom Energy | Bloom Energy | BE | B1、B E、BEE | 固態氧化物燃料電池與現場供電公司；本集談及資料中心快速供電案例 |
+| GE Vernova | GE Vernova | GEV | GEE Vernova、基爾 Vernova | 燃氣輪機、電網與電力技術公司；本集討論 AI 資料中心供電設備預訂 |
+| 閃迪 | SanDisk | SNDK | 山地、散地、閃低 | NAND 快閃記憶體公司 |
 | 鎧俠 | Kioxia | — | 凱俠、開下 | 日本 NAND 快閃記憶體公司 (原東芝存儲) |
 | 長鑫存儲 | CXMT | — (A股 IPO) | 長新、長星、常新 | 中國國產 DRAM 記憶體龍頭 |
 | 阿斯麥 | ASML | ASML | 啊死麥、阿司麥、艾斯摩爾 | 荷蘭光刻機壟斷企業 |
 | CrowdStrike | CrowdStrike | CRWD | Crystrike、COWE | 美股網絡安全巨頭 |
-| CoreWeave | CoreWeave | CRWV | Cowive、Cowe | AI 算力雲服務公司 |
+| CoreWeave | CoreWeave | CRWV | CoreWave、CoreWeb、Cowive、Cowe | AI 算力雲服務公司 |
 | Cloudflare | Cloudflare | NET | — | 網路安全與 CDN 服務商 |
 | 波克夏·海瑟威 | Berkshire Hathaway | BRK.B | 博客小哈薩維、波克下、伯克希爾 | 巴菲特旗下控股公司 |
 
@@ -52,7 +54,9 @@
 | Anthropic (Claude) | Anthropic | Astropic、Asropic、艾斯洛比克、歐巴尼亞 | Claude 系列大模型開發商，預計 2026 年 10 月上市；語音易被誤識為「歐巴尼亞」|
 | Claude Fable 5 | Claude Fable 5 | Fable 5、Fibre 5、FibrePile | Anthropic 的旗艦 AI 模型 |
 | GPT-5 | GPT-5 | GPDR、CHPT、GPD5 | OpenAI 的大型語言模型 |
-| Gemini | Gemini | 節目奶、潔美尼 | Google 的 AI 大模型系列 |
+| Gemini | Gemini | 節目奶、潔美尼、Germany、Gimanai | Google 的 AI 大模型系列；Whisper 偶將名稱轉寫為相似英文或音譯 |
+| NotebookLM | NotebookLM | Noble LM、NobleLem、Nobu LM、NobookLM | Google 的來源導向研究與筆記工具 |
+| OSINT（開源情報）| Open-Source Intelligence | OSCENT、OSIN | 以公開來源蒐集、交叉比對資訊的分析方法 |
 | DeepSeek | DeepSeek | deep sick、deep seek、滴普西科、梁文峰、梁文芬 | 中國 AI 公司，開源大模型；2026/7 投資交流會發言外傳，暴露持有 2 萬張 H200 及走私 NVIDIA 晶片渠道，二次融資緊急喊停 |
 | Kimi (月之暗面) | Kimi / Moonshot AI | 越致暗面 | 中國 AI 公司，K3 大模型（2.81 兆參數）；語音易與「越致暗面」混淆 |
 | xAI | xAI | — | 馬斯克旗下 AI 公司 |
@@ -70,11 +74,12 @@
 
 | 正確名稱 (繁體中文) | English | 常見誤識別 | 簡要說明 |
 | :--- | :--- | :--- | :--- |
-| 費半 / 費城半導體指數 | PHLX Semiconductor Index | 肺斑、肺班、飛半 | 代碼 SOX，美股半導體板塊基準指數 |
-| 殺估值 | Multiple Compression / De-rating | 沙姑值、沙估值、殺姑值、沙古值 | 股票因市場情緒或預期轉變導致本益比下修 |
+| 費半 / 費城半導體指數 | PHLX Semiconductor Index | 肺斑、肺班、飛半、飛板 | 代碼 SOX，美股半導體板塊基準指數 |
+| 殺估值 | Multiple Compression / De-rating | 沙姑值、沙估值、殺姑值、沙古值、殺股值 | 股票因市場情緒或預期轉變導致本益比下修 |
 | 殺槓桿 / 去槓桿 | Deleveraging | 沙槓桿、殺鋼桿 | 市場強制清除過高槓桿倉位的過程 |
 | 本益比 (PE) | Price-to-Earnings Ratio | 批、批率 | 股價除以每股盈餘，衡量估值高低 |
 | 前瞻本益比 | Forward PE | 前瞻批、前瞻適應率 | 基於未來預估 EPS 計算的本益比 |
+| 折現率 | Discount Rate | 折線率、折線 | 將未來現金流換算為現值的比率；公債殖利率是重要參考因素之一 |
 | 每股盈餘 (EPS) | Earnings Per Share | — | 公司淨利除以流通股數 |
 | PEG 比率 | PEG Ratio | — | PE 除以 EPS 增長率，衡量成長性估值 |
 | 市夢率 | 「Price-to-Dream Ratio」 | 是夢率、施夢率 | 講者根據“市盈率”自創的詞，指特斯拉等公司基於未來願景的極端估值 |
@@ -93,6 +98,7 @@
 | 資本支出 | Capital Expenditure (CapEx) | 資本開支、資本支初 | 公司用於購買固定資產的支出 |
 | 自由現金流 | Free Cash Flow (FCF) | — | 經營現金流減去資本支出 |
 | RPO | Remaining Performance Obligations | RPU | 剩餘履約義務，衡量未確認收入的合約金額 |
+| SOFR（有擔保隔夜融資利率） | Secured Overnight Financing Rate | SOFA | 美元浮動利率借款的基準利率；逐字稿易誤識為「SOFA」 |
 | 美聯儲 | Federal Reserve (Fed) | 美聯初、沒聯儲、握實 | 美國聯邦準備系統（央行）；「沃什」易誤識為「握實」|
 | 降息 | Rate Cut | — | 央行下調基準利率 |
 | 加息 | Rate Hike | — | 央行上調基準利率 |
@@ -132,7 +138,7 @@
 | 陳立武 | Lip-Bu Tan (Intel CEO) | 陳麗五、陳立五 | 英特爾 CEO，2025 年接任，強調 IDM 2.0 重啟 |
 | 高市早苗 | Takaichi Sanae | — | 日本現任首相 |
 | 鮑威爾 | Jerome Powell | 報位、泡沫 | 前美聯儲主席 |
-| 沃什 (凱文·沃什) | Kevin Warsh | 沃師、臥時、臥室、我是 | 現任美聯儲主席 |
+| 沃什 (凱文·沃什) | Kevin Warsh | 沃師、臥時、臥室、我是、臥實 | 現任美聯儲主席 |
 
 ---
 
@@ -175,7 +181,7 @@
 ---
 
 | Semi-analysis | Semi-analysis | 因為打 | 知名半導體研究機構，透過一線調研得出結論，比華爾街分析師更準確 |
-| Cerebras | Cerebras | Cereus、塞瑞布拉斯 | AI 推理晶片公司，新股上市暴跌 |
+| Cerebras | Cerebras | Cereus、Selbras、塞瑞布拉斯 | AI 推理晶片公司，新股上市暴跌 |
 | Polymarket | Polymarket | 怕里市場 | 預測市場平台，Arena 的對標對象 |
 | Ackman（比爾·阿克曼）| Bill Ackman | 埃克曼、阿克慢 | 潘興廣場資本創辦人，知名主動投資者 |
 
@@ -468,7 +474,7 @@
 | 阿貝娃 / 阿貝大家朝 | 巴克萊（Barclays）| 英國投行 |
 | 阿克蘭 | Anthropic | AI 公司 |
 | 谷歌 | Nvidia（部分語境）| 上下文相關，非固定對應 |
-| 散低 / 閃低 / 閃迪 | Seagate | 硬碟廠（希捷）|
+| 散低 / 閃低 / 閃迪 | SanDisk（SNDK） | NAND 快閃記憶體公司；勿與希捷（Seagate）混淆 |
 | 納菲 | Netflix | 影視平台，本集財報警訊主角 |
 | SK哈利斯 | SK 海力士（SK Hynix）| 記憶體大廠 |
 | 寒武紀 | 寒武紀（Cambricon）| 中國 GPU 廠（主題為 CTO 被拘）|

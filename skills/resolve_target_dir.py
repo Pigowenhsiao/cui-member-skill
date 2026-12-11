@@ -30,9 +30,25 @@ from datetime import datetime, timedelta
 from dotenv import load_dotenv
 
 try:
-    from .path_utils import PROJECT_ROOT, project_path, video_folder_name
+    from .path_utils import (
+        MAX_VIDEO_FOLDER_NAME_UTF16_UNITS,
+        PROJECT_ROOT,
+        project_path,
+        safe_component,
+        utf16_units,
+        video_folder_component_budget,
+        video_folder_name,
+    )
 except ImportError:
-    from path_utils import PROJECT_ROOT, project_path, video_folder_name
+    from path_utils import (
+        MAX_VIDEO_FOLDER_NAME_UTF16_UNITS,
+        PROJECT_ROOT,
+        project_path,
+        safe_component,
+        utf16_units,
+        video_folder_component_budget,
+        video_folder_name,
+    )
 
 DOCS_ROOT = project_path("docs")
 
@@ -104,12 +120,30 @@ def folder_state(folder: str, video_id: str) -> str:
     return "occupied" if names else "free"
 
 
-def resolve(category: str, upload_date: str, video_id: str, title: str = "") -> tuple[str, int]:
+def resolve(
+    category: str,
+    upload_date: str,
+    video_id: str,
+    title: str = "",
+) -> tuple[str, int]:
     date = datetime.strptime(upload_date, "%Y%m%d")
-    component = video_folder_name(title, video_id)
+    parent = os.path.join(str(DOCS_ROOT), category)
+    folder_prefix = f"{date.strftime('%Y%m%d')}_"
+    component_budget = min(
+        MAX_VIDEO_FOLDER_NAME_UTF16_UNITS - utf16_units(folder_prefix),
+        video_folder_component_budget(parent, folder_prefix),
+    )
+    minimum_identity_units = utf16_units(
+        safe_component(video_id, max_length=32)
+    ) + 2
+    if component_budget < minimum_identity_units:
+        raise ValueError(
+            "The docs path is too long for a unique Windows-safe video folder."
+        )
+    component = video_folder_name(title, video_id, max_length=component_budget)
     for shift in range(31):
         candidate = (date + timedelta(days=shift)).strftime("%Y%m%d")
-        folder = os.path.join(str(DOCS_ROOT), category, f"{candidate}_{component}")
+        folder = os.path.join(parent, f"{candidate}_{component}")
         if folder_state(folder, video_id) == "free":
             return folder, shift
     print("錯誤：連續 31 天的資料夾皆已被佔用，請手動確認。", file=sys.stderr)

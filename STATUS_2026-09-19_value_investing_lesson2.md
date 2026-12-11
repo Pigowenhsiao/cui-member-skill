@@ -6,7 +6,7 @@
 ## 變更內容
 
 ### 下載
-- MP3 下載（69.3MB）→ minerva_whisper/ → docs/每日要聞/20260918/
+- MP3 下載（69.3MB）→ minerva_whisper/ → docs/每日要聞/2026-09-18_每日要聞_【每日要聞】華爾街放棄預測川普：所有模型全部失效！英偉達明年銷量翻倍，半導體再打雞血！日本加息，日元為什麼不漲反跌？/
 
 ### 轉譯
 - faster-whisper small + RTX 4060 Laptop GPU（8GB VRAM）

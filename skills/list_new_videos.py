@@ -2,6 +2,7 @@
 # dependencies = [
 #     "python-dotenv",
 #     "yt-dlp",
+#     "tzdata; sys_platform == 'win32'",
 # ]
 # ///
 """
@@ -273,6 +274,13 @@ def main():
             file=sys.stderr,
         )
         sys.exit(2)
+    except subprocess.CalledProcessError as e:
+        detail = (e.stderr or e.stdout or "").strip() or str(e)
+        print(
+            f"\n[SCAN_ERROR] yt-dlp 掃描失敗（exit={e.returncode}）。\n詳細錯誤: {detail}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     groups = group_by_date(videos)
     total = len(videos)

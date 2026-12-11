@@ -10,7 +10,6 @@
 
 使用方法:
   uv run skills/sync_archive.py
-  docker exec cui-tools uv run skills/sync_archive.py
 """
 
 import os

@@ -73,7 +73,7 @@ def process(video_id: str, url: str, title: str = "", db_path: str | Path | None
 
     if state["status"] == "pending":
         try:
-            run_stage("subtitle_to_text.py", url, "--output-dir", str(target), "--video-id", video_id)
+            run_stage("subtitle_to_text.py", url, "--output-dir", str(target), f"--video-id={video_id}")
             if not _has_non_whitespace(transcript):
                 raise RuntimeError(f"Subtitle command did not create a non-empty transcript: {transcript}")
             mark(video_id, "transcript_ready", title=title, subtitle_error="", db_path=db_path)
