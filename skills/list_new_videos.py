@@ -8,15 +8,15 @@
 """
 批次掃描頻道待處理影片並依美東日期分組 (List New Videos)
 
-供 /process 工作流使用。掃描預設三個頻道；只略過 SQLite 狀態標記為 complete
+供 /process 工作流使用。掃描預設四個頻道；只略過 SQLite 狀態標記為 complete
 的影片。下載日誌僅供舊歸檔工具使用，不代表處理完成。
 
 用法：
-  uv run skills/list_new_videos.py [--limit N] [--channel all|cui|meitou_news|meitou_stock] [--format human|json]
+  uv run skills/list_new_videos.py [--limit N] [--channel all|cui|meitou_news|meitou_stock|xiao_lin_shuo] [--format human|json]
 
 參數：
   --limit    每個頻道掃描最新的幾部影片（預設 8）
-  --channel  指定掃描的頻道（預設 all，掃描全部三個頻道）
+  --channel  指定掃描的頻道（預設 all，掃描全部四個頻道）
   --format   輸出格式：human（人類可讀，預設）或 json（機器可解析）
 
 輸出（--format json）：
@@ -64,6 +64,7 @@ CHANNELS = {
     "cui": ("小翠時政財經", "https://www.youtube.com/@cui_news/streams"),
     "meitou_news": ("美投侃新聞", "https://www.youtube.com/@MeiTouNews/videos"),
     "meitou_stock": ("美投講美股", "https://www.youtube.com/@MeiTouJun/videos"),
+    "xiao_lin_shuo": ("小Lin說", "https://www.youtube.com/@xiao_lin_shuo/videos"),
 }
 
 
@@ -232,7 +233,7 @@ def group_by_date(videos):
 
 def print_human(groups, total):
     if total == 0:
-        print("✅ 三個頻道皆無未下載的新影片。")
+        print("✅ 四個頻道皆無未下載的新影片。")
         return
     print(f"🔎 共發現 {total} 部未下載影片，依美東日期分為 {len(groups)} 組（由舊到新）：\n")
     for i, g in enumerate(groups, 1):
@@ -251,7 +252,7 @@ def main():
     parser.add_argument("--limit", type=int, default=8, help="每個頻道掃描最新的幾部影片（預設 8）")
     parser.add_argument(
         "--channel",
-        choices=["all", "cui", "meitou_news", "meitou_stock"],
+        choices=["all", "cui", "meitou_news", "meitou_stock", "xiao_lin_shuo"],
         default="all",
         help="要掃描的頻道（預設 all）",
     )

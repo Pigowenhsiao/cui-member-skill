@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from skills import process_video, resolve_target_dir, subtitle_to_text
+from skills import process_video, pull_from_archive, resolve_target_dir, subtitle_to_text
 from skills.path_utils import project_path, report_path, safe_component, video_folder_name
 from skills.video_state import get, is_complete, mark
 
@@ -94,6 +94,23 @@ class PathAndChannelTests(unittest.TestCase):
             resolve_target_dir.categorize('美投君', '一般市場更新'),
             os.path.join('美投君', '美投侃新聞'),
         )
+        self.assertEqual(resolve_target_dir.categorize('小Lin说', ''), '小Lin說')
+        self.assertEqual(resolve_target_dir.categorize('其他頻道', '小Lin说：影片標題'), '小Lin說')
+
+
+
+class ArchivePullTests(unittest.TestCase):
+    def test_pull_docs_includes_xiao_lin_reports(self):
+        with tempfile.TemporaryDirectory() as source_dir, tempfile.TemporaryDirectory() as destination_dir:
+            report = Path(source_dir) / "小Lin說" / "video" / "summary.md"
+            report.parent.mkdir(parents=True)
+            report.write_text("summary", encoding="utf-8")
+
+            with patch.object(pull_from_archive, "DOCS_DIR", destination_dir):
+                pull_from_archive.pull_docs(source_dir)
+
+            restored_report = Path(destination_dir) / "小Lin說" / "video" / "summary.md"
+            self.assertEqual(restored_report.read_text(encoding="utf-8"), "summary")
 
 
 class SubtitleTests(unittest.TestCase):

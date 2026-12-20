@@ -114,7 +114,7 @@ def main() -> None:
     parser.add_argument("url", help="YouTube video URL")
     parser.add_argument("--video-id", required=True)
     parser.add_argument("--title", default="")
-    parser.add_argument("--channel-key", choices=("cui", "meitou_news", "meitou_stock"),
+    parser.add_argument("--channel-key", choices=("cui", "meitou_news", "meitou_stock", "xiao_lin_shuo"),
                         help="由掃描器提供的穩定頻道鍵")
     parser.add_argument("--mark-summarized", action="store_true",
                         help="確認同目錄報告與文字稿存在後，提交 complete 狀態")

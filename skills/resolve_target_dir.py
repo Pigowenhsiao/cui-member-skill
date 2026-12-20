@@ -56,6 +56,8 @@ DOCS_ROOT = project_path("docs")
 def categorize(channel: str, title: str, channel_key: str | None = None) -> str | None:
     normalized = channel.casefold()
     title_normalized = title.casefold()
+    if channel_key == "xiao_lin_shuo" or "小lin" in normalized or "小lin" in title_normalized:
+        return "小Lin說"
     if channel_key == "meitou_stock":
         return os.path.join("美投君", "美投講美股")
     if channel_key == "meitou_news":
@@ -162,7 +164,7 @@ def main():
     parser.add_argument("url", nargs="?", help="YouTube 影片 URL")
     parser.add_argument("--info-json", help="改用本機 .info.json 取得中繼資料")
     parser.add_argument("--create", action="store_true", help="建立決定後的資料夾")
-    parser.add_argument("--channel-key", choices=("cui", "meitou_news", "meitou_stock"),
+    parser.add_argument("--channel-key", choices=("cui", "meitou_news", "meitou_stock", "xiao_lin_shuo"),
                         help="由頻道掃描器提供的穩定頻道鍵")
     args = parser.parse_args()
 
