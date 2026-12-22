@@ -169,7 +169,7 @@ def transcribe_local(audio_path: str) -> str:
         )
         from faster_whisper import WhisperModel
 
-        model = WhisperModel("medium", device=device, compute_type=compute_type)
+        model = WhisperModel(os.getenv("WHISPER_MODEL", "medium"), device=device, compute_type=compute_type)
         # Feed an FFmpeg-decoded waveform to avoid PyAV metadata_errors incompatibility.
         decoded_audio = subprocess.run(
             [

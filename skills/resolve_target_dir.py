@@ -92,7 +92,7 @@ def fetch_remote_metadata(url: str) -> dict:
         "--skip-download", "--dump-single-json", "--no-playlist",
         "--js-runtimes", "node",
         "--remote-components", "ejs:github",
-        "--extractor-args", "youtube:player_client=web_embedded,android,ios",
+        "--extractor-args", "youtube:player_client=web_embedded,android,ios,web,tv",
     ]
     if cookie_path and cookie_path.is_file():
         cmd.extend(["--cookies", str(cookie_path)])

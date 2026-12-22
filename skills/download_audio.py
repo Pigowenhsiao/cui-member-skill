@@ -75,7 +75,7 @@ def main():
         "--remote-components",
         "ejs:github",
         "--extractor-args",
-        "youtube:player_client=web_embedded,android,ios"
+        "youtube:player_client=web_embedded,android,ios,web,tv"
     ]
     
     if cookie_path and cookie_path.is_file():
