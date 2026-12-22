@@ -166,6 +166,19 @@ class SubtitleTests(unittest.TestCase):
         vtt = 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<c>第一句</c>\n\n00:00:02.000 --> 00:00:03.000\n第一句\n'
         self.assertEqual(subtitle_to_text.vtt_to_text(vtt), '第一句')
 
+    def test_local_vtt_writes_canonical_video_transcript_path(self):
+        with tempfile.TemporaryDirectory(prefix="字幕 路徑 ") as directory:
+            root = Path(directory)
+            caption = root / "vid004.zh-Hant.vtt"
+            caption.write_text("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n字幕內容\n", encoding="utf-8")
+
+            with patch("sys.argv", ["subtitle_to_text.py", str(caption),
+                                    "--output-dir", str(root), "--video-id", "vid004"]):
+                subtitle_to_text.main()
+
+            self.assertEqual((root / "vid004.txt").read_text(encoding="utf-8"), "字幕內容\n")
+            self.assertFalse((root / "vid004.zh-Hant.txt").exists())
+
     def test_valid_caption_skips_mp3_and_whisper(self):
         with tempfile.TemporaryDirectory(prefix="字幕 路徑 ") as directory:
             root = Path(directory)
@@ -205,6 +218,34 @@ class SubtitleTests(unittest.TestCase):
 
 
 class ResumeTests(unittest.TestCase):
+    def test_cached_caption_skips_remote_target_resolution(self):
+        with tempfile.TemporaryDirectory(prefix="影片 路徑 ") as directory:
+            root = Path(directory)
+            target = root / "docs" / "分類" / "字幕 video004"
+            target.mkdir(parents=True)
+            caption = target / "video004.zh-Hant.vtt"
+            caption.write_text("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n有效字幕\n", encoding="utf-8")
+            db = root / "state.sqlite3"
+            calls = []
+
+            def fake_stage(script, *args):
+                calls.append((script, args))
+                if script != "subtitle_to_text.py":
+                    raise AssertionError(f"unexpected stage: {script}")
+                self.assertEqual(args[0], str(caption))
+                (target / "video004.txt").write_text("有效字幕", encoding="utf-8")
+                return subprocess.CompletedProcess([], 0, "", "")
+
+            def project_path(path):
+                candidate = Path(path)
+                return candidate if candidate.is_absolute() else root / candidate
+
+            with patch.object(process_video, "project_path", side_effect=project_path), patch.object(process_video, "run_stage", side_effect=fake_stage):
+                process_video.process("video004", "https://youtu.be/video004", "字幕標題", db)
+
+            self.assertEqual([call[0] for call in calls], ["subtitle_to_text.py"])
+            self.assertEqual(get("video004", db)["status"], "transcript_ready")
+
     def test_transcription_retry_redownloads_missing_audio_and_resumes_summary(self):
         with tempfile.TemporaryDirectory(prefix="影片 路徑 ") as directory:
             root = Path(directory)

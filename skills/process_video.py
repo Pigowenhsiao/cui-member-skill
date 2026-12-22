@@ -32,10 +32,19 @@ def process(video_id: str, url: str, title: str = "", db_path: str | Path | None
     docs = project_path("docs")
     existing_audio = next(docs.rglob(f"{video_id}.mp3"), None)
     existing_transcript = next(docs.rglob(f"{video_id}.txt"), None)
+    existing_caption = next(
+        (caption for language in ("zh-Hant", "zh-TW", "zh-HK", "zh-MO", "zh", "en")
+         for caption in docs.rglob(f"{video_id}.{language}*.vtt")),
+        None,
+    )
+    if existing_caption is None:
+        existing_caption = next(docs.rglob(f"{video_id}.*.vtt"), None)
     if existing_audio is not None:
         target = existing_audio.parent
     elif existing_transcript is not None:
         target = existing_transcript.parent
+    elif existing_caption is not None:
+        target = existing_caption.parent
     else:
         resolver_args = ["--create"]
         if channel_key:
@@ -73,7 +82,8 @@ def process(video_id: str, url: str, title: str = "", db_path: str | Path | None
 
     if state["status"] == "pending":
         try:
-            run_stage("subtitle_to_text.py", url, "--output-dir", str(target), f"--video-id={video_id}")
+            caption_source = str(existing_caption) if existing_caption is not None else url
+            run_stage("subtitle_to_text.py", caption_source, "--output-dir", str(target), f"--video-id={video_id}")
             if not _has_non_whitespace(transcript):
                 raise RuntimeError(f"Subtitle command did not create a non-empty transcript: {transcript}")
             mark(video_id, "transcript_ready", title=title, subtitle_error="", db_path=db_path)

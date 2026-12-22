@@ -134,7 +134,8 @@ def main() -> None:
             text = vtt_to_text(source.read_text(encoding="utf-8"))
             if not text:
                 raise RuntimeError(f"No usable caption text in {source}")
-            target = source.with_suffix(".txt")
+            target = (project_path(args.output_dir) / f"{args.video_id}.txt"
+                      if args.video_id else source.with_suffix(".txt"))
             target.write_text(text + "\n", encoding="utf-8")
         else:
             target = download_subtitle(args.source, project_path(args.output_dir), args.video_id)
